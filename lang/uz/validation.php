@@ -1,0 +1,40 @@
+<?php
+
+return [
+    'accepted' => ':attribute qabul qilinishi kerak.',
+    'confirmed' => ':attribute tasdig‘i mos kelmadi.',
+    'email' => ':attribute haqiqiy elektron pochta manzili bo‘lishi kerak.',
+    'min' => [
+        'string' => ':attribute kamida :min belgidan iborat bo‘lishi kerak.',
+    ],
+    'required' => ':attribute maydoni to‘ldirilishi shart.',
+    'string' => ':attribute matn bo‘lishi kerak.',
+    'unique' => 'Bu :attribute allaqachon ishlatilgan.',
+    'alpha_dash' => ':attribute faqat harf, raqam, tire va pastki chiziqdan iborat bo‘lishi mumkin.',
+    'array' => ':attribute ro‘yxat bo‘lishi kerak.',
+    'boolean' => ':attribute qiymati noto‘g‘ri.',
+    'distinct' => ':attribute ichida takroriy qiymatlar bor.',
+    'exists' => 'Tanlangan :attribute mavjud emas.',
+    'integer' => ':attribute butun son bo‘lishi kerak.',
+    'url' => ':attribute haqiqiy havola bo‘lishi kerak.',
+    'in' => 'Tanlangan :attribute qiymati noto‘g‘ri.',
+    'max' => [
+        'array' => ':attribute ichida :max tadan ko‘p element bo‘lmasligi kerak.',
+        'string' => ':attribute :max belgidan oshmasligi kerak.',
+    ],
+    'attributes' => [
+        'first_name' => 'ism',
+        'last_name' => 'familiya',
+        'username' => 'foydalanuvchi nomi',
+        'email' => 'elektron pochta',
+        'password' => 'parol',
+        'bio' => 'o‘zim haqimda',
+        'location' => 'joylashuv',
+        'level' => 'daraja',
+        'github_url' => 'GitHub havolasi',
+        'gitlab_url' => 'GitLab havolasi',
+        'linkedin_url' => 'LinkedIn havolasi',
+        'portfolio_url' => 'portfolio havolasi',
+        'technology_ids' => 'texnologiyalar',
+    ],
+];

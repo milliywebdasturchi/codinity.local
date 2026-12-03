@@ -1,0 +1,40 @@
+<?php
+
+return [
+    'accepted' => 'Необходимо принять :attribute.',
+    'confirmed' => 'Подтверждение :attribute не совпадает.',
+    'email' => ':attribute должен быть действительным адресом электронной почты.',
+    'min' => [
+        'string' => ':attribute должен содержать не менее :min символов.',
+    ],
+    'required' => 'Поле :attribute обязательно.',
+    'string' => 'Поле :attribute должно быть строкой.',
+    'unique' => 'Значение :attribute уже используется.',
+    'alpha_dash' => ':attribute может содержать только буквы, цифры, дефисы и подчёркивания.',
+    'array' => ':attribute должно быть списком.',
+    'boolean' => 'Поле :attribute содержит недопустимое значение.',
+    'distinct' => ':attribute содержит повторяющиеся значения.',
+    'exists' => 'Выбранное значение :attribute не существует.',
+    'integer' => ':attribute должно быть целым числом.',
+    'url' => ':attribute должен быть действительной ссылкой.',
+    'in' => 'Выбранное значение :attribute недопустимо.',
+    'max' => [
+        'array' => ':attribute не должно содержать больше :max элементов.',
+        'string' => ':attribute не должен превышать :max символов.',
+    ],
+    'attributes' => [
+        'first_name' => 'имя',
+        'last_name' => 'фамилия',
+        'username' => 'имя пользователя',
+        'email' => 'электронная почта',
+        'password' => 'пароль',
+        'bio' => 'информация о себе',
+        'location' => 'местоположение',
+        'level' => 'уровень',
+        'github_url' => 'ссылка GitHub',
+        'gitlab_url' => 'ссылка GitLab',
+        'linkedin_url' => 'ссылка LinkedIn',
+        'portfolio_url' => 'ссылка на портфолио',
+        'technology_ids' => 'технологии',
+    ],
+];
