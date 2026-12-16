@@ -20,11 +20,11 @@ class CatalogContentPolicy
     public function update(User $user, Model $content): bool
     {
         return $user->hasRole('administrator')
-            || ($user->hasRole('expert') && $content->author_id === $user->id);
+            || ($user->hasPermission('content.manage') && $content->author_id === $user->id);
     }
 
     private function canManage(User $user): bool
     {
-        return $user->hasRole('expert') || $user->hasRole('administrator');
+        return $user->hasPermission('content.manage');
     }
 }

@@ -68,6 +68,7 @@ class ContentManagementController extends Controller
     {
         $this->authorize('update', $material);
         $material->update(['status' => 'archived']);
+        \App\Models\AuditLog::record(request()->user(), 'material.archive', $material);
 
         return redirect()->route('academy-management.index')->with('status', __('ui.learning_material_archived'));
     }
@@ -126,6 +127,7 @@ class ContentManagementController extends Controller
     {
         $this->authorize('update', $question);
         $question->update(['status' => 'archived']);
+        \App\Models\AuditLog::record(request()->user(), 'question.archive', $question);
 
         return redirect()->route('interview-management.index')->with('status', __('ui.interview_question_archived'));
     }

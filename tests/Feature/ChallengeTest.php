@@ -6,12 +6,14 @@ use App\Models\Challenge;
 use App\Models\ChallengeCategory;
 use App\Models\ChallengeParticipant;
 use App\Models\Role;
+use App\Models\Setting;
 use App\Models\Technology;
 use App\Models\User;
 use Database\Seeders\ChallengeCategorySeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\TechnologySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ChallengeTest extends TestCase
@@ -51,8 +53,7 @@ class ChallengeTest extends TestCase
         $this->actingAs($user)
             ->get(route('challenges.show', $challenge))
             ->assertOk()
-            ->assertSee('Build a small feature.')
-            ->assertSee(__('ui.start_challenge'));
+            ->assertSee('Build a small feature.');
 
         $this->actingAs($user)
             ->post(route('challenges.join', $challenge))
@@ -70,85 +71,48 @@ class ChallengeTest extends TestCase
 
     public function test_submission_versions_are_preserved_and_update_participation_status(): void
     {
-        $this->seed(RoleSeeder::class);
         $challenge = $this->createChallenge();
-        $expert = $challenge->author;
-        $expert->roles()->attach(Role::where('slug', 'expert')->firstOrFail());
+        $challenge->languages()->create(['language' => 'php', 'starter_code' => 'function f() {}', 'driver_code' => '<?php {{USER_CODE}}']);
+        $challenge->tests()->create(['input' => '1', 'expected_output' => '2', 'is_sample' => true, 'position' => 1]);
+        Setting::create(['key' => 'judge_base_url', 'value' => 'https://judge.test']);
         $user = User::factory()->create();
-        $this->actingAs($user)->post(route('challenges.join', $challenge));
+        $answer = fn (string $stdout) => ['stdout' => base64_encode($stdout), 'stderr' => null, 'compile_output' => null, 'message' => null, 'status' => ['id' => 3, 'description' => 'Accepted'], 'time' => '0.01', 'memory' => 1000];
+        Http::fake(['judge.test/submissions*' => Http::sequence()->push($answer('3'))->push($answer('2'))]);
 
-        $this->post(route('challenges.submissions.store', $challenge), [
-            'repository_url' => 'https://github.com/developer/sample-project',
-            'notes' => 'First version',
-        ])->assertRedirect(route('challenges.show', $challenge));
+        // No "join" step: the first submission creates the participation.
+        $this->actingAs($user)->postJson(route('challenges.submit', $challenge), ['language' => 'php', 'code' => 'function f() { return 1; }'])
+            ->assertOk()->assertJsonPath('status', 'wrong_answer');
+        $this->assertDatabaseHas('challenge_participants', ['challenge_id' => $challenge->id, 'user_id' => $user->id, 'status' => 'in_progress']);
 
-        $firstSubmission = $challenge->participants()->where('user_id', $user->id)->firstOrFail()
-            ->submissions()->where('version', 1)->firstOrFail();
-        $this->actingAs($expert)
-            ->post(route('submission-reviews.store', $firstSubmission), [
-                'decision' => 'revision_requested',
-                'overall_score' => 68,
-                'criteria_scores' => [4],
-                'feedback' => 'Please improve the validation.',
-                'improvements' => 'Cover the invalid input case.',
-            ])
-            ->assertRedirect(route('submission-reviews.index'));
+        $this->postJson(route('challenges.submit', $challenge), ['language' => 'php', 'code' => 'function f() { return 2; }'])
+            ->assertOk()->assertJsonPath('status', 'accepted');
 
-        $this->actingAs($user);
-        $this->post(route('challenges.submissions.store', $challenge), [
-            'repository_url' => 'https://gitlab.com/developer/sample-project',
-            'notes' => 'Updated version',
-        ])->assertRedirect(route('challenges.show', $challenge));
-
+        $participantId = ChallengeParticipant::where('challenge_id', $challenge->id)->where('user_id', $user->id)->value('id');
         $this->assertDatabaseCount('submissions', 2);
-        $participantId = ChallengeParticipant::where('challenge_id', $challenge->id)
-            ->where('user_id', $user->id)
-            ->value('id');
-        $this->assertDatabaseHas('submissions', [
-            'participant_id' => $participantId,
-            'version' => 1,
-            'notes' => 'First version',
-        ]);
-        $this->assertDatabaseHas('submissions', [
-            'participant_id' => $participantId,
-            'version' => 2,
-            'notes' => 'Updated version',
-        ]);
-        $this->assertDatabaseHas('challenge_participants', [
-            'challenge_id' => $challenge->id,
-            'user_id' => $user->id,
-            'status' => 'submitted',
-        ]);
-        $this->assertDatabaseHas('submission_reviews', [
-            'submission_id' => $firstSubmission->id,
-            'decision' => 'revision_requested',
-            'overall_score' => 68,
-        ]);
+        $this->assertDatabaseHas('submissions', ['participant_id' => $participantId, 'version' => 1, 'status' => 'wrong_answer', 'code' => 'function f() { return 1; }']);
+        $this->assertDatabaseHas('submissions', ['participant_id' => $participantId, 'version' => 2, 'status' => 'accepted']);
+        $this->assertDatabaseHas('challenge_participants', ['id' => $participantId, 'status' => 'accepted']);
 
         $this->get(route('challenges.show', $challenge))
             ->assertOk()
-            ->assertSee(__('ui.submission_history'))
-            ->assertSee('First version')
-            ->assertSee('Updated version')
-            ->assertSee('Please improve the validation.');
+            ->assertSee(__('ui.ws_tab_submissions'))
+            ->assertSee(__('ui.submission_status_wrong_answer'))
+            ->assertSee(__('ui.submission_status_accepted'));
     }
 
-    public function test_submission_accepts_only_github_or_gitlab_repository_urls(): void
+    public function test_submission_requires_a_known_language_and_has_no_repository_link(): void
     {
         $challenge = $this->createChallenge();
         $user = User::factory()->create();
-        $this->actingAs($user)->post(route('challenges.join', $challenge));
 
-        $this->from(route('challenges.show', $challenge))
-            ->post(route('challenges.submissions.store', $challenge), [
-                'repository_url' => 'https://github.com.attacker.test/owner/repo',
-            ])
-            ->assertRedirect(route('challenges.show', $challenge))
-            ->assertSessionHasErrors('repository_url');
+        $this->actingAs($user)
+            ->postJson(route('challenges.submit', $challenge), ['repository_url' => 'https://github.com/developer/sample-project'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['language', 'code']);
 
         $this->assertDatabaseCount('submissions', 0);
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('submissions', 'repository_url'));
     }
-
     public function test_premium_challenge_content_and_participation_are_server_side_gated(): void
     {
         $challenge = $this->createChallenge([
@@ -197,6 +161,16 @@ class ChallengeTest extends TestCase
                 'is_premium' => 0,
                 'technology_ids' => [Technology::where('slug', 'laravel')->value('id')],
                 'resources' => ['https://laravel.com/docs'],
+                'time_limit_ms' => 3000,
+                'languages' => [
+                    'php' => ['starter_code' => 'function add($a, $b) {}', 'driver_code' => '<?php {{USER_CODE}} echo add(1, 2);'],
+                    'python' => ['starter_code' => '', 'driver_code' => ''],
+                ],
+                'tests' => [
+                    ['input' => '1 2', 'expected_output' => '3', 'is_sample' => 1],
+                    ['input' => '', 'expected_output' => '', 'is_sample' => 0],
+                    ['input' => '5 5', 'expected_output' => '10', 'is_sample' => 0],
+                ],
             ])
             ->assertRedirect();
 
@@ -204,6 +178,11 @@ class ChallengeTest extends TestCase
         $this->assertSame('draft', $challenge->status);
         $this->assertSame($expert->id, $challenge->author_id);
         $this->assertSame(['https://laravel.com/docs'], $challenge->resources);
+        $this->assertSame(3000, $challenge->time_limit_ms);
+        $this->assertSame(128000, $challenge->memory_limit_kb);
+        $this->assertSame(['php'], $challenge->languages()->pluck('language')->all());
+        $this->assertSame(['3', '10'], $challenge->tests()->pluck('expected_output')->all());
+        $this->assertSame([true, false], $challenge->tests()->pluck('is_sample')->map(fn ($sample) => (bool) $sample)->all());
         $this->get(route('challenge-management.index'))->assertOk()->assertSee($challenge->title);
         $this->get(route('challenge-management.edit', $challenge))->assertOk()->assertSee(__('ui.save_draft'));
         $this->get(route('challenge-management.show', $challenge))->assertOk()->assertSee($challenge->title);
@@ -302,6 +281,89 @@ class ChallengeTest extends TestCase
         ]);
     }
 
+    public function test_a_draft_without_languages_or_tests_cannot_be_sent_for_review(): void
+    {
+        $this->seed([RoleSeeder::class]);
+        $challenge = $this->createChallenge(['status' => 'draft']);
+        $expert = $challenge->author;
+        $expert->roles()->attach(Role::where('slug', 'expert')->firstOrFail());
+
+        $this->actingAs($expert)
+            ->post(route('challenge-management.submit-review', $challenge))
+            ->assertSessionHasErrors('content');
+        $this->assertSame('draft', $challenge->fresh()->status);
+    }
+
+    public function test_a_driver_must_contain_the_user_code_placeholder(): void
+    {
+        $this->seed([RoleSeeder::class, ChallengeCategorySeeder::class, TechnologySeeder::class]);
+        $expert = User::factory()->create();
+        $expert->roles()->attach(Role::where('slug', 'expert')->firstOrFail());
+
+        $this->actingAs($expert)
+            ->post(route('challenge-management.store'), [
+                'title' => 'Broken driver',
+                'slug' => 'broken-driver',
+                'category_id' => ChallengeCategory::where('slug', 'backend')->value('id'),
+                'summary' => 'S',
+                'instructions' => 'I',
+                'difficulty' => 'junior',
+                'is_premium' => 0,
+                'technology_ids' => [Technology::where('slug', 'php')->value('id')],
+                'languages' => ['php' => ['starter_code' => 'function f() {}', 'driver_code' => '<?php echo 1;'], 'cobol' => ['driver_code' => '{{USER_CODE}}']],
+            ])
+            ->assertSessionHasErrors(['languages.php.driver_code', 'languages']);
+
+        $this->assertDatabaseCount('challenges', 0);
+    }
+    public function test_guest_sees_the_workspace_with_a_sign_in_button_instead_of_run_and_submit(): void
+    {
+        $challenge = $this->createChallenge();
+        $challenge->languages()->create(['language' => 'php', 'starter_code' => 'STARTER-MARK', 'driver_code' => '<?php {{USER_CODE}}']);
+
+        $this->get(route('challenges.show', $challenge))
+            ->assertOk()
+            ->assertSee('STARTER-MARK')
+            ->assertSee(route('challenges.sign-in', $challenge), false)
+            ->assertDontSee('id="ws-run"', false)
+            ->assertDontSee('id="ws-submit"', false);
+
+        $this->get(route('challenges.sign-in', $challenge))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('url.intended', route('challenges.show', $challenge));
+    }
+
+    public function test_previous_next_and_random_links_follow_the_published_order(): void
+    {
+        $first = $this->createChallenge(['slug' => 'first', 'title' => 'First task']);
+        $second = $this->createChallenge(['slug' => 'second', 'title' => 'Second task']);
+        $this->createChallenge(['slug' => 'third-draft', 'title' => 'Third task', 'status' => 'draft']);
+
+        $this->get(route('challenges.show', $first))->assertOk()->assertSee(route('challenges.show', $second), false);
+        $this->get(route('challenges.show', $second))->assertOk()->assertSee(route('challenges.show', $first), false);
+
+        $this->get(route('challenges.random', ['from' => 'first']))->assertRedirect(route('challenges.show', $second));
+    }
+
+    public function test_catalogue_table_shows_acceptance_rate_and_the_members_progress(): void
+    {
+        $challenge = $this->createChallenge(['slug' => 'rated', 'title' => 'Rated task']);
+        $this->createChallenge(['slug' => 'untouched', 'title' => 'Untouched task']);
+        $member = User::factory()->create();
+        $other = User::factory()->create();
+
+        foreach ([[$member, 'accepted', 'accepted'], [$other, 'wrong_answer', 'in_progress']] as [$user, $submissionStatus, $participantStatus]) {
+            $participant = ChallengeParticipant::create(['challenge_id' => $challenge->id, 'user_id' => $user->id, 'status' => $participantStatus, 'started_at' => now()]);
+            $participant->submissions()->create(['version' => 1, 'language' => 'php', 'code' => 'x', 'status' => $submissionStatus, 'submitted_at' => now()]);
+        }
+
+        $this->actingAs($member)
+            ->get(route('challenges.index'))
+            ->assertOk()
+            ->assertSee('Rated task')
+            ->assertSee('50.0%')
+            ->assertSee(__('ui.idx_state_solved'));
+    }
     private function createChallenge(array $overrides = []): Challenge
     {
         $categorySlug = $overrides['category_slug'] ?? 'backend';

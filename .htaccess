@@ -1,0 +1,14 @@
+# Domen ildizi loyiha papkasiga qaraganda barcha so'rovlarni public/ ga yo'naltiradi.
+# Production'da veb-server ildizini to'g'ridan-to'g'ri public/ ga qarating.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

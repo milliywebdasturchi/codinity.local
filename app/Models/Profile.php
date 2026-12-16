@@ -10,7 +10,6 @@ class Profile extends Model
     protected $fillable = [
         'bio',
         'location',
-        'level',
         'github_url',
         'gitlab_url',
         'linkedin_url',

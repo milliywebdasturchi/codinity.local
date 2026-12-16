@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fikr bildirish — Codinity</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=onest:400,500,600,700,800|jetbrains-mono:500" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="logo" href="./">Codi<span>nity</span></a>
+      <nav class="nav">
+        <a class="hide-s" href="./">Bosh sahifa</a>
+        <a class="on" href="feedback.html">Fikr bildirish</a>
+        <a class="lang" href="ru/feedback.html" hreflang="ru">RU</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="form-page">
+<div class="wrap">
+  <div class="form-grid">
+
+    <div class="aside">
+      <div>
+        <span class="eyebrow">Sizning fikringiz muhim</span>
+        <h1 style="font-size:clamp(1.9rem,4vw,2.8rem);font-weight:800;letter-spacing:-.02em">Codinity haqida <span class="marker">fikringiz</span></h1>
+        <p style="margin-top:14px">Platforma ishga tushishidan oldin nimani yaxshilash kerakligini bilmoqchimiz. Ochiq va halol yozing, bu bizga eng ko'p yordam beradi.</p>
+      </div>
+      <div class="tile t-mint"><div class="ico">✅</div><h3>Nima yoqdi?</h3><p>Qaysi imkoniyatlar foydali va tushunarli.</p></div>
+      <div class="tile t-peach"><div class="ico">⚠️</div><h3>Qanday kamchiliklar bor?</h3><p>Noqulay, tushunarsiz yoki yetishmayotgan joylar.</p></div>
+      <div class="tile t-lilac"><div class="ico">💡</div><h3>Nimalar qo'shilsin?</h3><p>Sizga kerak bo'lgan yangi imkoniyatlar.</p></div>
+      <p class="note">Formani to'ldirishni xohlamasangiz, Telegramda <a href="https://t.me/CodinityBot" target="_blank" rel="noopener"><b>@CodinityBot</b></a> da <code>/feedback</code> yuborib, shu savollarga bosqichma-bosqich javob berishingiz mumkin.</p>
+    </div>
+
+    <form class="form" id="fb" data-api="api/submit.php" novalidate>
+      <div class="f">
+        <label for="name">Ismingiz <span class="hint">ixtiyoriy</span></label>
+        <input type="text" id="name" name="name" maxlength="80" autocomplete="name" placeholder="Masalan: Aziz">
+      </div>
+
+      <div class="f">
+        <label for="role">Siz kimsiz?</label>
+        <select id="role" name="role">
+          <option value="">Tanlang</option>
+          <option>Dasturlashni endi boshlayapman</option>
+          <option>Junior dasturchi</option>
+          <option>Middle dasturchi</option>
+          <option>Senior dasturchi</option>
+          <option>Ustoz / mentor</option>
+          <option>Boshqa</option>
+        </select>
+      </div>
+
+      <div class="f">
+        <span class="lab">Umumiy baho</span>
+        <div class="opts rate">
+          <label><input type="radio" name="rating" value="1"><span>1</span></label>
+          <label><input type="radio" name="rating" value="2"><span>2</span></label>
+          <label><input type="radio" name="rating" value="3"><span>3</span></label>
+          <label><input type="radio" name="rating" value="4"><span>4</span></label>
+          <label><input type="radio" name="rating" value="5"><span>5</span></label>
+        </div>
+      </div>
+
+      <div class="f">
+        <span class="lab">Qaysi imkoniyatlar yoqdi? <span class="hint">bir nechtasini tanlash mumkin</span></span>
+        <div class="opts">
+          <label><input type="checkbox" name="liked[]" value="Topshiriqlar"><span>Topshiriqlar</span></label>
+          <label><input type="checkbox" name="liked[]" value="Loyihalar"><span>Loyihalar</span></label>
+          <label><input type="checkbox" name="liked[]" value="Akademiya"><span>Akademiya</span></label>
+          <label><input type="checkbox" name="liked[]" value="Intervyu savollari"><span>Intervyu savollari</span></label>
+          <label><input type="checkbox" name="liked[]" value="Forum"><span>Forum</span></label>
+          <label><input type="checkbox" name="liked[]" value="XP va darajalar"><span>XP va darajalar</span></label>
+          <label><input type="checkbox" name="liked[]" value="Dizayn"><span>Dizayn</span></label>
+        </div>
+      </div>
+
+      <div class="f">
+        <label for="likes">Yana nima yoqdi? <span class="hint">ixtiyoriy</span></label>
+        <textarea id="likes" name="likes" maxlength="1000" placeholder="Platformaning qaysi tomonlari sizga yoqdi?"></textarea>
+      </div>
+
+      <div class="f">
+        <label for="issues">Kamchiliklar</label>
+        <textarea id="issues" name="issues" maxlength="1000" placeholder="Nima noqulay yoki tushunarsiz bo'ldi?"></textarea>
+      </div>
+
+      <div class="f">
+        <label for="wishes">Qanday imkoniyatlar qo'shilsin?</label>
+        <textarea id="wishes" name="wishes" maxlength="1000" placeholder="Sizga yana nima kerak bo'lardi?"></textarea>
+      </div>
+
+      <div class="f">
+        <label for="contact">Aloqa uchun <span class="hint">ixtiyoriy: Telegram yoki email</span></label>
+        <input type="text" id="contact" name="contact" maxlength="120" placeholder="@username yoki email">
+      </div>
+
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <button class="btn btn-primary" type="submit" id="send">Yuborish</button>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </form>
+
+  </div>
+</div>
+</main>
+
+<footer><div class="wrap">© <span id="y"></span> Codinity. <a href="./">Bosh sahifa</a></div></footer>
+<script src="js/form.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "codinity",
+      "runtimeExecutable": "D:\\OSPanel-2\\modules\\php\\PHP_8.2\\php.exe",
+      "runtimeArgs": ["artisan", "serve", "--host=127.0.0.1", "--port=8000"],
+      "port": 8000
+    },
+    {
+      "name": "landing",
+      "runtimeExecutable": "D:\\OSPanel-2\\modules\\php\\PHP_8.2\\php.exe",
+      "runtimeArgs": ["-S", "127.0.0.1:8001", "-t", "landing"],
+      "port": 8001
+    }
+  ]
+}

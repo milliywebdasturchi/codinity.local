@@ -2,18 +2,414 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Warm stone design tokens (cream surface, amber accent used sparingly) */
+:root {
+    --radius: 0.625rem;
+    --background: #ffffff;
+    --cream: #fbf8f3;
+    --foreground: #0c0a09;
+    --primary: #1c1917;
+    --primary-foreground: #fafaf9;
+    --muted: #f5f5f4;
+    --muted-foreground: #78716c;
+    --border: #e7e5e4;
+    --ring: #a8a29e;
+}
+
 @layer base {
     html {
         scroll-behavior: smooth;
+        color-scheme: light;
+        font-feature-settings: 'cv11', 'ss01';
     }
 
     body {
-        background-color: #080d2b;
+        background-color: var(--background);
+        color: var(--foreground);
+        overflow-x: clip;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3 {
+        letter-spacing: -0.025em;
+        font-weight: 600;
+        text-wrap: balance;
+    }
+
+    img, svg, video {
+        max-width: 100%;
+    }
+
+    ::selection {
+        background: #0c0a09;
+        color: #fff;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
     }
 }
 
 @layer components {
+    /* Fluid page width: full screen on phones, generous but readable on wide monitors. */
+    .container-page {
+        @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-10;
+    }
+
+    /* Subtle highlight behind a word (ReUI keeps accents quiet). */
+    .marker {
+        background: linear-gradient(transparent 62%, theme('colors.slate.200') 62%, theme('colors.slate.200') 92%, transparent 92%);
+        @apply px-1;
+    }
+
+    .dot-grid {
+        background-image: radial-gradient(theme('colors.slate.200') 1px, transparent 1px);
+        background-size: 22px 22px;
+    }
+
+    /* Section label: mono, uppercase, quiet amber. Safe with an inner dot span. */
+    .eyebrow {
+        @apply inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-amber-700;
+    }
+
+    .page-eyebrow {
+        @apply inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-amber-700;
+    }
+
+    .section-cream {
+        @apply bg-[#fbf8f3];
+    }
+
+    .code-panel {
+        @apply overflow-x-auto rounded-xl bg-stone-950 p-4 font-mono text-[13px] leading-7 text-stone-300;
+    }
+
+    .stat-num {
+        @apply font-mono font-semibold text-stone-950;
+    }
+
+    .page-head h1 {
+        @apply text-3xl font-semibold tracking-tight text-stone-950 sm:text-4xl;
+    }
+
+    .page-head p:not(.page-eyebrow) {
+        @apply mt-2 text-stone-600;
+    }
+
+    .tile {
+        @apply relative overflow-hidden rounded-2xl border border-slate-200 p-6 transition duration-200 hover:border-slate-300 hover:shadow-md sm:p-7;
+    }
+
     .form-input {
-        @apply block w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white placeholder:text-slate-600 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20;
+        @apply block h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-[3px] focus:ring-slate-400/30;
+    }
+
+    textarea.form-input {
+        @apply h-auto py-2;
+    }
+
+    .nav-link {
+        @apply rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900;
+    }
+
+    .nav-link-active {
+        @apply bg-slate-100 font-medium text-slate-900 hover:bg-slate-100 hover:text-slate-900;
+    }
+
+    .side-link {
+        @apply flex h-8 items-center gap-2 rounded-md px-2 text-sm text-slate-700 transition hover:bg-slate-200/60 hover:text-slate-900;
+    }
+
+    .side-link-active {
+        @apply bg-slate-200/70 font-medium text-slate-900;
+    }
+
+    .staff-aside {
+        @apply w-64;
+    }
+
+    @media (min-width: 1024px) {
+        .staff-body {
+            padding-left: 16rem;
+        }
+
+        .sidebar-collapsed .staff-body {
+            padding-left: 3.5rem;
+        }
+
+        .sidebar-collapsed .staff-aside {
+            width: 3.5rem;
+        }
+
+        .sidebar-collapsed .sb-hide {
+            display: none;
+        }
+
+        .sidebar-collapsed .sb-group {
+            border-top: 1px solid theme('colors.slate.200');
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+        }
+
+        .sidebar-collapsed .sb-center {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+    }
+
+    .panel {
+        @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+    }
+
+    .page {
+        @apply px-4 py-6 lg:px-6;
+    }
+
+    .panel-head {
+        @apply border-b border-slate-200 px-5 py-4 font-semibold text-slate-900;
+    }
+
+    .panel-foot {
+        @apply flex justify-end border-t border-slate-200 px-5 py-3;
+    }
+
+    .field {
+        @apply block h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-[3px] focus:ring-slate-400/30;
+    }
+
+    textarea.field {
+        @apply h-auto py-2;
+    }
+
+    .btn-small {
+        @apply inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 shadow-sm transition hover:bg-slate-100;
+    }
+
+    .badge {
+        @apply inline-block whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700;
+    }
+
+    .data-table {
+        @apply w-full text-left text-sm text-slate-600;
+    }
+
+    .data-table thead {
+        @apply border-y border-slate-200 bg-slate-50 text-slate-500;
+    }
+
+    .data-table th {
+        @apply whitespace-nowrap px-5 py-3 font-medium;
+    }
+
+    .data-table td {
+        @apply px-5 py-3;
+    }
+
+    .data-table tbody tr {
+        @apply border-b border-slate-200 last:border-0 hover:bg-slate-50;
+    }
+
+    /* Results on the left, filters on the right; filters come first on narrow screens. */
+    .filter-layout {
+        @apply mt-8 flex flex-col gap-6 lg:flex-row lg:items-start;
+    }
+
+    .filter-sidebar {
+        @apply w-full shrink-0 lg:order-last lg:w-80;
+    }
+
+    .card-grid {
+        @apply grid gap-5;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    }
+
+    /* Same grid, never more than two cards in a row. */
+    .card-grid-two {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, max(17rem, calc(50% - 0.625rem))), 1fr));
+    }
+
+    .menu-link {
+        @apply block w-full rounded-md px-2.5 py-1.5 text-left text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900;
+    }
+
+    .menu-panel {
+        @apply absolute right-0 z-30 mt-2 w-64 rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg;
+    }
+
+    .card {
+        @apply rounded-xl border border-slate-200 bg-white p-6 shadow-sm;
+    }
+
+    .btn-primary {
+        @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-slate-900 px-4 text-sm font-medium text-slate-50 transition hover:bg-slate-900/90;
+    }
+
+    .btn-secondary {
+        @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-slate-900 shadow-sm transition hover:bg-slate-100;
+    }
+
+    .btn-danger {
+        @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-red-200 bg-white px-4 text-sm font-medium text-red-600 shadow-sm transition hover:bg-red-50;
+    }
+
+    /* Small labels; the colour says which part of the site they belong to. */
+    .chip {
+        @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-transparent bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700;
+    }
+
+    .chip-sky { @apply bg-stone-100 text-stone-700; }
+    .chip-lilac { @apply bg-stone-100 text-stone-700; }
+    .chip-mint { @apply bg-stone-100 text-stone-700; }
+    .chip-peach { @apply bg-amber-50 text-amber-800; }
+    .chip-lemon { @apply bg-amber-50 text-amber-800; }
+    .chip-rose { @apply bg-stone-100 text-stone-700; }
+    /* Errors / danger only. */
+    .chip-danger { @apply bg-red-50 text-red-700; }
+    .chip-success { @apply border-emerald-200 bg-emerald-50 text-emerald-700; }
+
+    .tag {
+        @apply inline-flex whitespace-nowrap rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600;
+    }
+
+    .label {
+        @apply block text-sm font-medium text-slate-900;
+    }
+
+    .section-title {
+        @apply text-lg font-semibold tracking-tight text-slate-900;
+    }
+
+    /* A card in a list: border darkens on hover, title is linked. */
+    .item-card {
+        @apply relative flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:border-slate-300 hover:shadow-md sm:p-6;
+    }
+
+    .item-title {
+        @apply text-lg font-semibold leading-snug tracking-tight text-slate-900 transition hover:text-slate-600;
+    }
+
+    .link-arrow {
+        @apply inline-flex items-center gap-1.5 text-sm font-medium text-slate-900 underline-offset-4 transition hover:gap-2.5 hover:underline;
+    }
+
+    .empty-state {
+        @apply rounded-xl border border-dashed border-slate-300 bg-[#fbf8f3] px-6 py-14 text-center;
+    }
+
+    .meta {
+        @apply flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500;
+    }
+
+    /* Long text written by members. */
+    .prose-text {
+        @apply whitespace-pre-line break-words text-[15px] leading-7 text-slate-700;
+    }
+
+    /* Code workspace (challenge page): two resizable panes on desktop, one section at a time on phones. */
+    .ws-pane {
+        @apply flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-stone-200 bg-white;
+    }
+
+    .ws-tab {
+        @apply inline-flex h-8 items-center justify-center whitespace-nowrap rounded-md px-3 text-sm font-medium text-stone-500 transition hover:bg-stone-200/60 hover:text-stone-900 aria-selected:bg-white aria-selected:text-stone-950 aria-selected:shadow-sm aria-selected:ring-1 aria-selected:ring-stone-200;
+    }
+
+    .ws-vsplit,
+    .ws-hsplit {
+        flex: none;
+        touch-action: none;
+    }
+
+    .ws-vsplit {
+        width: 0.5rem;
+        cursor: col-resize;
+        justify-content: center;
+    }
+
+    .ws-hsplit {
+        height: 0.5rem;
+        cursor: row-resize;
+        align-items: center;
+    }
+
+    .ws-vsplit > span,
+    .ws-hsplit > span {
+        @apply rounded-full bg-transparent transition-colors;
+    }
+
+    .ws-vsplit > span {
+        width: 2px;
+        height: 100%;
+    }
+
+    .ws-hsplit > span {
+        height: 2px;
+        width: 100%;
+    }
+
+    .ws-vsplit:hover > span,
+    .ws-hsplit:hover > span,
+    .ws-vsplit:focus-visible > span,
+    .ws-hsplit:focus-visible > span,
+    .ws-dragging .ws-vsplit > span,
+    .ws-dragging .ws-hsplit > span {
+        @apply bg-stone-400;
+    }
+
+    .ws-vsplit:focus-visible,
+    .ws-hsplit:focus-visible {
+        outline: none;
+    }
+
+    .ws-dragging {
+        user-select: none;
+    }
+
+    @media (min-width: 1024px) {
+        .ws-left {
+            flex: none;
+            width: var(--ws-left, 45%);
+        }
+
+        .ws-code {
+            flex: none;
+            height: var(--ws-code, 60%);
+        }
+
+        .ws-bottom {
+            flex: 1 1 0%;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        .ws-left,
+        .ws-code,
+        .ws-bottom {
+            flex: 1 1 0%;
+        }
+
+        .ws[data-mtab='desc'] .ws-right,
+        .ws[data-mtab='code'] .ws-left,
+        .ws[data-mtab='code'] .ws-bottom,
+        .ws[data-mtab='result'] .ws-left,
+        .ws[data-mtab='result'] .ws-code {
+            display: none;
+        }
+    }
+
+    .ws .cm-editor {
+        height: 100%;
+    }
+
+    .ws .cm-editor.cm-focused {
+        outline: none;
     }
 }

@@ -34,7 +34,7 @@ class LearningMaterialDataRequest extends FormRequest
             'level' => ['required', Rule::in(['beginner', 'junior', 'middle', 'senior', 'expert'])],
             'tags' => ['nullable', 'array', 'max:20'],
             'tags.*' => ['string', 'max:40'],
-            'external_url' => ['nullable', 'required_if:type,video,external_resource', 'url', 'max:2048'],
+            'external_url' => ['nullable', 'required_if:type,video,external_resource', 'url:http,https', 'max:2048'],
             'status' => ['required', Rule::in(['draft', 'published', 'archived'])],
         ];
     }

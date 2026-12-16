@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Technology extends Model
 {
+    public const CATEGORIES = ['language', 'framework', 'database', 'devops', 'tools'];
+
     protected $fillable = ['name', 'slug', 'category'];
 
     public function users(): BelongsToMany

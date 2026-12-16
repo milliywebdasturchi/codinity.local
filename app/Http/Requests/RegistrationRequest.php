@@ -8,7 +8,7 @@ class RegistrationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return \App\Models\Setting::read('registration_enabled') !== '0';
     }
 
     public function rules(): array

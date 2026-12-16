@@ -37,6 +37,13 @@ class ProjectDataRequest extends FormRequest
             $maxParticipantsRules[] = Rule::in([1]);
         }
 
+        // An already expired deadline must not block editing the rest of the project.
+        $deadlineRules = ['nullable', 'date'];
+        $currentDeadline = $project instanceof Project ? $project->application_deadline?->format('Y-m-d\TH:i') : null;
+        if ($currentDeadline === null || $this->input('application_deadline') !== $currentDeadline) {
+            $deadlineRules[] = 'after:now';
+        }
+
         return [
             'title' => ['required', 'string', 'max:180'],
             'slug' => ['required', 'string', 'alpha_dash', 'min:3', 'max:180', $slugRule],
@@ -52,7 +59,7 @@ class ProjectDataRequest extends FormRequest
             'technology_ids' => ['required', 'array', 'min:1', 'max:20'],
             'technology_ids.*' => ['required', 'integer', 'distinct', 'exists:technologies,id'],
             'repository_url' => ['nullable', 'url:http,https', 'max:2048'],
-            'application_deadline' => ['nullable', 'date', 'after:now'],
+            'application_deadline' => $deadlineRules,
         ];
     }
 }

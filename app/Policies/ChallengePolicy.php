@@ -9,17 +9,17 @@ class ChallengePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('expert') || $user->can('reviewAny', Challenge::class);
+        return $user->hasPermission('challenges.create') || $user->can('reviewAny', Challenge::class);
     }
 
     public function reviewAny(User $user): bool
     {
-        return $user->hasRole('administrator') || $user->hasRole('moderator');
+        return $user->hasPermission('challenges.moderate');
     }
 
     public function create(User $user): bool
     {
-        return $user->hasRole('expert') || $user->hasRole('administrator');
+        return $user->hasPermission('challenges.create');
     }
 
     public function viewManagement(User $user, Challenge $challenge): bool
@@ -30,12 +30,12 @@ class ChallengePolicy
     public function update(User $user, Challenge $challenge): bool
     {
         return $user->hasRole('administrator')
-            || ($user->hasRole('expert') && $challenge->author_id === $user->id && $challenge->status === 'draft');
+            || ($user->hasPermission('challenges.create') && $challenge->author_id === $user->id && $challenge->status === 'draft');
     }
 
     public function submitForReview(User $user, Challenge $challenge): bool
     {
-        $isAuthor = $challenge->author_id === $user->id && $user->hasRole('expert');
+        $isAuthor = $challenge->author_id === $user->id && $user->hasPermission('challenges.create');
         $isAdministrator = $user->hasRole('administrator');
 
         return ($isAuthor || $isAdministrator) && $challenge->status === 'draft';

@@ -18,3 +18,27 @@ yarn-error.log
 /.idea
 /.vscode
 /.git
+
+# Secrets and local-only files
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+.rnd
+.claude/settings.local.json
+
+# Database dumps and local databases
+*.sql
+*.sql.gz
+*.dump
+database/*.sqlite
+database/*.sqlite-journal
+
+# Landing: real Telegram settings stay local (copy config.example.php to config.php)
+landing/config.php
+
+# Archives (copies of source that may contain filled configs)
+*.zip

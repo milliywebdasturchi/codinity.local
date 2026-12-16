@@ -3,45 +3,48 @@
 @section('title', __('ui.interview_question'))
 
 @section('content')
-    <section class="mx-auto max-w-4xl px-5 py-12 lg:px-8">
-        <a href="{{ route('interview.index') }}" class="text-sm font-semibold text-codinity-blue">← {{ __('ui.back_to_interview') }}</a>
-        <article class="mt-6 rounded-3xl border border-white/10 bg-slate-900/70 p-6 sm:p-9">
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300">{{ $question->category->localizedName() }}</span>
-                <span class="rounded-full bg-blue-400/10 px-3 py-1 text-xs text-blue-200">{{ __('ui.level_'.$question->difficulty) }}</span>
-            </div>
-            <h1 class="mt-5 text-2xl font-extrabold leading-9 text-white sm:text-3xl">{{ $question->question }}</h1>
-            <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6 text-sm text-slate-500">
-                <span>{{ __('ui.content_author') }}: {{ $question->author->username ?: $question->author->name }}</span>
-                @auth
-                    <form action="{{ route($isBookmarked ? 'interview.unbookmark' : 'interview.bookmark', $question) }}" method="POST">
-                        @csrf
-                        @if ($isBookmarked)
-                            @method('DELETE')
-                        @endif
-                        <button class="rounded-lg border border-white/10 px-4 py-2 text-sm font-semibold text-slate-200 hover:border-blue-400/40" type="submit">
-                            {{ $isBookmarked ? __('ui.remove_bookmark') : __('ui.save_bookmark') }}
-                        </button>
-                    </form>
-                @endauth
-            </div>
-            <section class="mt-8">
-                <h2 class="text-lg font-bold text-white">{{ __('ui.interview_answer') }}</h2>
-                <div class="mt-3 whitespace-pre-line text-sm leading-7 text-slate-300">{{ $question->answer }}</div>
+    <section class="container-page py-8">
+        <x-page-hero tone="peach" glyph="?!" :eyebrow="__('ui.interview_question')" :title="$question->question" :back="[route('interview.index'), __('ui.back_to_interview')]">
+            <x-slot:meta>
+                <span class="chip border-stone-200 bg-white">{{ $question->category->localizedName() }}</span>
+                <span class="chip border-stone-200 bg-white font-mono">{{ __('ui.level_'.$question->difficulty) }}</span>
+                <span class="text-sm text-slate-600">{{ __('ui.content_author') }}: <span class="font-semibold text-slate-800">{{ $question->author->username ?: $question->author->name }}</span></span>
+            </x-slot:meta>
+            @auth
+                <form action="{{ route($isBookmarked ? 'interview.unbookmark' : 'interview.bookmark', $question) }}" method="POST">
+                    @csrf
+                    @if ($isBookmarked)
+                        @method('DELETE')
+                    @endif
+                    <button class="btn-secondary" type="submit">{{ $isBookmarked ? '★ '.__('ui.remove_bookmark') : '☆ '.__('ui.save_bookmark') }}</button>
+                </form>
+            @endauth
+        </x-page-hero>
+
+        <div class="mx-auto mt-6 max-w-4xl space-y-5">
+            <section class="card sm:p-8">
+                <h2 class="flex items-center gap-2 section-title">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-md border border-stone-200 bg-stone-50 font-mono text-sm text-stone-950" aria-hidden="true">A</span>
+                    {{ __('ui.interview_answer') }}
+                </h2>
+                <div class="prose-text mt-4">{{ $question->answer }}</div>
             </section>
             @if ($question->explanation)
-                <section class="mt-8 border-t border-white/10 pt-6">
-                    <h2 class="text-lg font-bold text-white">{{ __('ui.interview_explanation') }}</h2>
-                    <div class="mt-3 whitespace-pre-line text-sm leading-7 text-slate-300">{{ $question->explanation }}</div>
+                <section class="card bg-[#fbf8f3] sm:p-8">
+                    <h2 class="flex items-center gap-2 section-title">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-md border border-amber-200 bg-amber-50 font-mono text-sm text-amber-700" aria-hidden="true">i</span>
+                        {{ __('ui.interview_explanation') }}
+                    </h2>
+                    <div class="prose-text mt-4">{{ $question->explanation }}</div>
                 </section>
             @endif
             @if ($question->tags)
-                <div class="mt-8 flex flex-wrap gap-2">
+                <div class="flex flex-wrap gap-1.5">
                     @foreach ($question->tags as $tag)
-                        <span class="rounded-md bg-slate-950/70 px-2.5 py-1 text-xs text-slate-400">#{{ $tag }}</span>
+                        <span class="tag">#{{ $tag }}</span>
                     @endforeach
                 </div>
             @endif
-        </article>
+        </div>
     </section>
 @endsection

@@ -139,6 +139,7 @@ class ProjectController extends Controller
         ]);
 
         $project->update(array_merge($validated, ['status' => 'completed']));
+        $project->members->each(fn ($member) => app(\App\Services\AchievementService::class)->sync($member));
 
         return back()->with('status', __('ui.project_completed'));
     }
@@ -150,6 +151,7 @@ class ProjectController extends Controller
         abort_unless(in_array($project->status, ['open', 'in_progress', 'completed'], true), 409);
 
         $project->update(['status' => 'archived']);
+        \App\Models\AuditLog::record(request()->user(), 'project.archive', $project);
 
         return back()->with('status', __('ui.project_archived'));
     }

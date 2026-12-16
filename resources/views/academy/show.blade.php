@@ -3,42 +3,51 @@
 @section('title', $material->title)
 
 @section('content')
-    <section class="mx-auto max-w-4xl px-5 py-12 lg:px-8">
-        <a href="{{ route('academy.index') }}" class="text-sm font-semibold text-codinity-blue">← {{ __('ui.back_to_academy') }}</a>
-        <article class="mt-6 rounded-3xl border border-white/10 bg-slate-900/70 p-6 sm:p-9">
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300">{{ $material->category->localizedName() }}</span>
-                <span class="rounded-full bg-blue-400/10 px-3 py-1 text-xs text-blue-200">{{ __('ui.material_type_'.$material->type) }}</span>
-                <span class="text-xs text-slate-400">{{ __('ui.content_language_'.$material->language) }}</span>
-                <span class="text-xs text-slate-400">{{ __('ui.level_'.$material->level) }}</span>
-            </div>
-            <h1 class="mt-5 text-3xl font-extrabold text-white sm:text-4xl">{{ $material->title }}</h1>
-            <p class="mt-4 text-lg leading-8 text-slate-300">{{ $material->summary }}</p>
-            <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6 text-sm text-slate-500">
-                <span>{{ __('ui.content_author') }}: {{ $material->author->username ?: $material->author->name }}</span>
-                @auth
-                    <form action="{{ route($isBookmarked ? 'academy.unbookmark' : 'academy.bookmark', $material) }}" method="POST">
-                        @csrf
-                        @if ($isBookmarked)
-                            @method('DELETE')
-                        @endif
-                        <button class="rounded-lg border border-white/10 px-4 py-2 text-sm font-semibold text-slate-200 hover:border-blue-400/40" type="submit">
-                            {{ $isBookmarked ? __('ui.remove_bookmark') : __('ui.save_bookmark') }}
-                        </button>
-                    </form>
-                @endauth
-            </div>
-            <div class="prose prose-invert mt-8 max-w-none whitespace-pre-line text-sm leading-7 text-slate-300">{{ $material->content }}</div>
-            @if ($material->external_url)
-                <a href="{{ $material->external_url }}" target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex rounded-xl bg-codinity-blue px-5 py-3 text-sm font-bold text-white">{{ __('ui.open_learning_resource') }}</a>
-            @endif
-            @if ($material->tags)
-                <div class="mt-8 flex flex-wrap gap-2">
-                    @foreach ($material->tags as $tag)
-                        <span class="rounded-md bg-slate-950/70 px-2.5 py-1 text-xs text-slate-400">#{{ $tag }}</span>
-                    @endforeach
+    <section class="container-page py-8">
+        <x-page-hero tone="mint" glyph="Aa" :title="$material->title" :text="$material->summary" :back="[route('academy.index'), __('ui.back_to_academy')]">
+            <x-slot:meta>
+                <span class="chip border-stone-200 bg-white">{{ $material->category->localizedName() }}</span>
+                <span class="chip border-stone-200 bg-white font-mono">{{ __('ui.material_type_'.$material->type) }}</span>
+                <span class="chip border-stone-200 bg-white font-mono">{{ __('ui.content_language_'.$material->language) }}</span>
+                <span class="chip border-stone-200 bg-white font-mono">{{ __('ui.level_'.$material->level) }}</span>
+            </x-slot:meta>
+            @auth
+                <form action="{{ route($isBookmarked ? 'academy.unbookmark' : 'academy.bookmark', $material) }}" method="POST">
+                    @csrf
+                    @if ($isBookmarked)
+                        @method('DELETE')
+                    @endif
+                    <button class="btn-secondary" type="submit">{{ $isBookmarked ? '★ '.__('ui.remove_bookmark') : '☆ '.__('ui.save_bookmark') }}</button>
+                </form>
+            @endauth
+        </x-page-hero>
+
+        <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+            <article class="card sm:p-9">
+                <div class="prose-text mx-auto max-w-3xl">{{ $material->content }}</div>
+                @if ($material->external_url)
+                    <a href="{{ $material->external_url }}" target="_blank" rel="noopener noreferrer" class="btn-primary mt-8">{{ __('ui.open_learning_resource') }} <span aria-hidden="true">↗</span></a>
+                @endif
+            </article>
+
+            <aside class="card space-y-4 p-5 lg:sticky lg:top-24">
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-wider text-stone-500">{{ __('ui.content_author') }}</p>
+                    <p class="mt-2 flex items-center gap-2 font-semibold text-slate-800">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full border border-stone-200 bg-stone-100 font-mono text-sm text-stone-950">{{ mb_strtoupper(mb_substr($material->author->username ?: $material->author->name, 0, 1)) }}</span>
+                        {{ $material->author->username ?: $material->author->name }}
+                    </p>
                 </div>
-            @endif
-        </article>
+                @if ($material->tags)
+                    <div class="border-t border-slate-200 pt-4">
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach ($material->tags as $tag)
+                                <span class="tag">#{{ $tag }}</span>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </aside>
+        </div>
     </section>
 @endsection

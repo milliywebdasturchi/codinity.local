@@ -14,6 +14,9 @@ class ChallengeCategorySeeder extends Seeder
             'frontend' => ['Frontend', 'Фронтенд'],
             'database' => ['Ma’lumotlar bazalari', 'Базы данных'],
             'devops' => ['DevOps', 'DevOps'],
+            'arrays' => ['Massivlar', 'Массивы'],
+            'strings' => ['Satrlar', 'Строки'],
+            'math' => ['Matematika', 'Математика'],
         ] as $slug => [$nameUz, $nameRu]) {
             ChallengeCategory::updateOrCreate(
                 ['slug' => $slug],

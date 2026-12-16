@@ -1,29 +1,37 @@
 @extends('layouts.app')
 
 @section('title', __('ui.login'))
+@section('bare', '1')
 
 @section('content')
-    <section class="mx-auto max-w-lg px-5 py-14 sm:py-20">
-        <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-6 shadow-2xl shadow-black/20 sm:p-9">
-            <span class="text-sm font-bold uppercase tracking-[.18em] text-blue-300">{{ __('ui.welcome_back') }}</span>
-            <h1 class="mt-3 text-3xl font-extrabold text-white">{{ __('ui.login_title') }}</h1>
-            <p class="mt-2 text-sm text-slate-400">{{ __('ui.login_text') }}</p>
-            @include('auth.partials.form-errors')
-            <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-5">
-                @csrf
-                <label class="block text-sm font-medium text-slate-300">{{ __('ui.email') }}
-                    <input type="email" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus class="form-input mt-2" />
-                </label>
-                <label class="block text-sm font-medium text-slate-300">{{ __('ui.password') }}
-                    <input type="password" name="password" required autocomplete="current-password" class="form-input mt-2" />
-                </label>
-                <div class="flex items-center justify-between gap-3 text-sm">
-                    <label class="flex items-center gap-2 text-slate-400"><input type="checkbox" name="remember" class="rounded border-white/20 bg-slate-950 text-blue-500 focus:ring-blue-500"> {{ __('ui.remember_me') }}</label>
-                    <a href="{{ route('password.request') }}" class="font-medium text-blue-300 hover:text-blue-200">{{ __('ui.forgot_password') }}</a>
+    <x-auth-card>
+        <h1 class="text-center text-xl font-semibold tracking-tight text-slate-900">{{ __('ui.login_title') }}</h1>
+        <p class="mt-1.5 text-center text-sm text-slate-500">{{ __('ui.login_text') }}</p>
+        <div class="mt-5 empty:hidden">@include('auth.partials.form-errors')</div>
+        <form method="POST" action="{{ route('login') }}" class="mt-7 space-y-4">
+            @csrf
+            <div>
+                <label for="email" class="label">{{ __('ui.email') }}</label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus class="form-input mt-1.5" />
+            </div>
+            <div>
+                <div class="flex items-center justify-between gap-3">
+                    <label for="password" class="label">{{ __('ui.password') }}</label>
+                    <a href="{{ route('password.request') }}" class="text-xs text-slate-500 underline-offset-4 hover:text-slate-900 hover:underline">{{ __('ui.forgot_password') }}</a>
                 </div>
-                <button class="w-full rounded-xl bg-blue-500 px-5 py-3.5 font-bold text-white transition hover:bg-blue-400" type="submit">{{ __('ui.login') }}</button>
-            </form>
-            <p class="mt-6 text-center text-sm text-slate-400">{{ __('ui.no_account') }} <a href="{{ route('register') }}" class="font-semibold text-blue-300 hover:text-blue-200">{{ __('ui.register') }}</a></p>
-        </div>
-    </section>
+                <div class="relative mt-1.5">
+                    <input id="password" type="password" name="password" required autocomplete="current-password" class="form-input pr-10" />
+                    <button type="button" data-toggle-password="password" class="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-slate-500 hover:text-slate-900" aria-label="{{ __('ui.password') }}">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+            <label class="flex items-center gap-2 text-sm text-slate-600">
+                <input type="checkbox" name="remember" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-400"> {{ __('ui.remember_me') }}
+            </label>
+            <button class="btn-primary w-full" type="submit">{{ __('ui.login') }}</button>
+        </form>
+        <x-social-buttons />
+        <p class="mt-6 text-center text-sm text-slate-500">{{ __('ui.no_account') }} <a href="{{ route('register') }}" class="font-medium text-slate-900 underline-offset-4 hover:underline">{{ __('ui.register') }}</a></p>
+    </x-auth-card>
 @endsection

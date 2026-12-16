@@ -27,12 +27,11 @@ class ProfileUpdateRequest extends FormRequest
             ],
             'bio' => ['nullable', 'string', 'max:1000'],
             'location' => ['nullable', 'string', 'max:120'],
-            'level' => ['required', Rule::in(['beginner', 'junior', 'middle', 'senior', 'expert'])],
             'github_url' => ['nullable', 'url:http,https', 'max:255'],
             'gitlab_url' => ['nullable', 'url:http,https', 'max:255'],
             'linkedin_url' => ['nullable', 'url:http,https', 'max:255'],
             'portfolio_url' => ['nullable', 'url:http,https', 'max:255'],
-            'is_public' => ['required', 'boolean'],
+            'is_public' => [$this->user()->isStaff() ? 'exclude' : 'required', 'boolean'],
             'technology_ids' => ['nullable', 'array', 'max:20'],
             'technology_ids.*' => ['integer', 'distinct', 'exists:technologies,id'],
         ];

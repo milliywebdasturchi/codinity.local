@@ -1,0 +1,12 @@
+# Maxfiy papkalar va fayllarga tashqaridan kirishni yopish
+RedirectMatch 404 ^/(?:.*/)?(storage|\.git)(/|$)
+<Files "config.php">
+    Require all denied
+</Files>
+<Files "bootstrap.php">
+    Require all denied
+</Files>
+<Files "set-webhook.php">
+    Require all denied
+</Files>
+Options -Indexes

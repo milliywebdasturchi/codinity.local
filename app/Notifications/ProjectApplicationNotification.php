@@ -3,21 +3,27 @@
 namespace App\Notifications;
 
 use App\Models\Project;
-use Illuminate\Bus\Queueable;
+use App\Notifications\Concerns\SendsEmail;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class ProjectApplicationNotification extends Notification
+class ProjectApplicationNotification extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use SendsEmail;
 
     public function __construct(
         private readonly string $event,
         private readonly Project $project
     ) {}
 
-    public function via($notifiable): array
+    public function emailCategory(): string
     {
-        return ['database'];
+        return 'projects';
+    }
+
+    protected function emailLine(array $data): string
+    {
+        return __('ui.notification_'.$data['event'], ['project' => $data['project_title']]);
     }
 
     public function toDatabase($notifiable): array

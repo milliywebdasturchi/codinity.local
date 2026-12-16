@@ -18,6 +18,9 @@ class DatabaseSeeder extends Seeder
             ChallengeCategorySeeder::class,
             LearningCategorySeeder::class,
             InterviewCategorySeeder::class,
+            ForumCategorySeeder::class,
+            PlanSeeder::class,
+            AchievementSeeder::class,
         ]);
     }
 }

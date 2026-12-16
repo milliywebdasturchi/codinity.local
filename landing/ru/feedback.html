@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оставить отзыв — Codinity</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=onest:400,500,600,700,800&subset=cyrillic|jetbrains-mono:500" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="logo" href="./">Codi<span>nity</span></a>
+      <nav class="nav">
+        <a class="hide-s" href="./">Главная</a>
+        <a class="on" href="feedback.html">Оставить отзыв</a>
+        <a class="lang" href="../feedback.html" hreflang="uz">UZ</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="form-page">
+<div class="wrap">
+  <div class="form-grid">
+
+    <div class="aside">
+      <div>
+        <span class="eyebrow">Ваше мнение важно</span>
+        <h1 style="font-size:clamp(1.9rem,4vw,2.8rem);font-weight:800;letter-spacing:-.02em">Ваш <span class="marker">отзыв</span> о Codinity</h1>
+        <p style="margin-top:14px">Перед запуском платформы мы хотим понять, что нужно улучшить. Пишите открыто и честно, это поможет нам больше всего.</p>
+      </div>
+      <div class="tile t-mint"><div class="ico">✅</div><h3>Что понравилось?</h3><p>Какие возможности полезны и понятны.</p></div>
+      <div class="tile t-peach"><div class="ico">⚠️</div><h3>Какие есть недостатки?</h3><p>Неудобные, непонятные или недостающие места.</p></div>
+      <div class="tile t-lilac"><div class="ico">💡</div><h3>Что добавить?</h3><p>Новые возможности, которые нужны вам.</p></div>
+      <p class="note">Если не хотите заполнять форму, отправьте <a href="https://t.me/CodinityBot" target="_blank" rel="noopener"><b>@CodinityBot</b></a> команду <code>/feedback</code> и отвечайте на те же вопросы шаг за шагом.</p>
+    </div>
+
+    <form class="form" id="fb" data-api="../api/submit.php" novalidate>
+      <div class="f">
+        <label for="name">Ваше имя <span class="hint">необязательно</span></label>
+        <input type="text" id="name" name="name" maxlength="80" autocomplete="name" placeholder="Например: Алексей">
+      </div>
+
+      <div class="f">
+        <label for="role">Кто вы?</label>
+        <select id="role" name="role">
+          <option value="">Выберите</option>
+          <option value="Dasturlashni endi boshlayapman">Только начинаю программировать</option>
+          <option value="Junior dasturchi">Junior-разработчик</option>
+          <option value="Middle dasturchi">Middle-разработчик</option>
+          <option value="Senior dasturchi">Senior-разработчик</option>
+          <option value="Ustoz / mentor">Наставник / ментор</option>
+          <option value="Boshqa">Другое</option>
+        </select>
+      </div>
+
+      <div class="f">
+        <span class="lab">Общая оценка</span>
+        <div class="opts rate">
+          <label><input type="radio" name="rating" value="1"><span>1</span></label>
+          <label><input type="radio" name="rating" value="2"><span>2</span></label>
+          <label><input type="radio" name="rating" value="3"><span>3</span></label>
+          <label><input type="radio" name="rating" value="4"><span>4</span></label>
+          <label><input type="radio" name="rating" value="5"><span>5</span></label>
+        </div>
+      </div>
+
+      <div class="f">
+        <span class="lab">Какие возможности понравились? <span class="hint">можно выбрать несколько</span></span>
+        <div class="opts">
+          <label><input type="checkbox" name="liked[]" value="Topshiriqlar"><span>Задания</span></label>
+          <label><input type="checkbox" name="liked[]" value="Loyihalar"><span>Проекты</span></label>
+          <label><input type="checkbox" name="liked[]" value="Akademiya"><span>Академия</span></label>
+          <label><input type="checkbox" name="liked[]" value="Intervyu savollari"><span>Вопросы для собеседования</span></label>
+          <label><input type="checkbox" name="liked[]" value="Forum"><span>Форум</span></label>
+          <label><input type="checkbox" name="liked[]" value="XP va darajalar"><span>XP и уровни</span></label>
+          <label><input type="checkbox" name="liked[]" value="Dizayn"><span>Дизайн</span></label>
+        </div>
+      </div>
+
+      <div class="f">
+        <label for="likes">Что ещё понравилось? <span class="hint">необязательно</span></label>
+        <textarea id="likes" name="likes" maxlength="1000" placeholder="Какие стороны платформы вам понравились?"></textarea>
+      </div>
+
+      <div class="f">
+        <label for="issues">Недостатки</label>
+        <textarea id="issues" name="issues" maxlength="1000" placeholder="Что было неудобным или непонятным?"></textarea>
+      </div>
+
+      <div class="f">
+        <label for="wishes">Какие возможности добавить?</label>
+        <textarea id="wishes" name="wishes" maxlength="1000" placeholder="Что ещё вам было бы нужно?"></textarea>
+      </div>
+
+      <div class="f">
+        <label for="contact">Для связи <span class="hint">необязательно: Telegram или email</span></label>
+        <input type="text" id="contact" name="contact" maxlength="120" placeholder="@username или email">
+      </div>
+
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <button class="btn btn-primary" type="submit" id="send">Отправить</button>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </form>
+
+  </div>
+</div>
+</main>
+
+<footer><div class="wrap">© <span id="y"></span> Codinity. <a href="./">Главная</a></div></footer>
+<script src="../js/form.js"></script>
+</body>
+</html>

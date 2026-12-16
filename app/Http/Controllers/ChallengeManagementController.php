@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ChallengeDataRequest;
+use App\Models\AuditLog;
 use App\Models\Challenge;
 use App\Models\ChallengeCategory;
 use App\Models\Technology;
@@ -65,14 +66,14 @@ class ChallengeManagementController extends Controller
 
         $validated = $request->validated();
         $technologyIds = $validated['technology_ids'];
-        unset($validated['technology_ids']);
-        $validated['resources'] = array_values(array_filter($validated['resources'] ?? []));
-        $validated['author_id'] = $request->user()->id;
-        $validated['status'] = 'draft';
+        $attributes = $this->challengeAttributes($validated);
+        $attributes['author_id'] = $request->user()->id;
+        $attributes['status'] = 'draft';
 
-        $challenge = DB::transaction(function () use ($validated, $technologyIds) {
-            $challenge = Challenge::create($validated);
+        $challenge = DB::transaction(function () use ($attributes, $technologyIds, $request) {
+            $challenge = Challenge::create($attributes);
             $challenge->technologies()->sync($technologyIds);
+            $this->saveContent($challenge, $request);
 
             return $challenge;
         });
@@ -93,7 +94,7 @@ class ChallengeManagementController extends Controller
     public function show(Challenge $challenge): View
     {
         $this->authorize('viewManagement', $challenge);
-        $challenge->load(['author', 'category', 'technologies', 'reviewer']);
+        $challenge->load(['author', 'category', 'technologies', 'reviewer', 'languages', 'tests']);
 
         return view('challenges.manage.show', compact('challenge'));
     }
@@ -104,12 +105,12 @@ class ChallengeManagementController extends Controller
 
         $validated = $request->validated();
         $technologyIds = $validated['technology_ids'];
-        unset($validated['technology_ids']);
-        $validated['resources'] = array_values(array_filter($validated['resources'] ?? []));
+        $attributes = $this->challengeAttributes($validated);
 
-        DB::transaction(function () use ($challenge, $validated, $technologyIds) {
-            $challenge->update($validated);
+        DB::transaction(function () use ($challenge, $attributes, $technologyIds, $request) {
+            $challenge->update($attributes);
             $challenge->technologies()->sync($technologyIds);
+            $this->saveContent($challenge, $request);
         });
 
         return back()->with('status', __('ui.challenge_draft_saved'));
@@ -121,12 +122,25 @@ class ChallengeManagementController extends Controller
 
         abort_unless($challenge->status === 'draft', 409);
 
+        // A task nobody can solve must not reach the catalogue.
+        if (! $challenge->languages()->exists() || ! $challenge->tests()->exists()) {
+            return back()->withErrors(['content' => __('ui.challenge_needs_content')]);
+        }
+
         $challenge->update([
             'status' => 'pending_review',
             'reviewed_by' => null,
             'reviewed_at' => null,
             'review_notes' => null,
         ]);
+
+        if (\App\Models\Setting::read('auto_publish_challenges') === '1') {
+            $challenge->update(['status' => 'published', 'published_at' => now()]);
+
+            return redirect()
+                ->route('challenge-management.index')
+                ->with('status', __('ui.challenge_published'));
+        }
 
         return redirect()
             ->route('challenge-management.index')
@@ -136,7 +150,7 @@ class ChallengeManagementController extends Controller
     public function review(Challenge $challenge): View
     {
         $this->authorize('review', $challenge);
-        $challenge->load(['author', 'category', 'technologies', 'reviewer']);
+        $challenge->load(['author', 'category', 'technologies', 'reviewer', 'languages', 'tests']);
 
         return view('challenges.manage.review', compact('challenge'));
     }
@@ -154,6 +168,7 @@ class ChallengeManagementController extends Controller
             'reviewed_at' => now(),
             'review_notes' => null,
         ]);
+        AuditLog::record(request()->user(), 'challenge.publish', $challenge);
 
         return redirect()
             ->route('challenge-management.index')
@@ -176,6 +191,7 @@ class ChallengeManagementController extends Controller
             'reviewed_at' => now(),
             'review_notes' => $validated['review_notes'],
         ]);
+        AuditLog::record(request()->user(), 'challenge.request_changes', $challenge);
 
         return redirect()
             ->route('challenge-management.index')
@@ -193,21 +209,58 @@ class ChallengeManagementController extends Controller
             'reviewed_by' => request()->user()->id,
             'reviewed_at' => now(),
         ]);
+        AuditLog::record(request()->user(), 'challenge.archive', $challenge);
 
         return redirect()
             ->route('challenge-management.index')
             ->with('status', __('ui.challenge_archived'));
     }
 
+    /** Columns of the challenges table from the validated form data. */
+    private function challengeAttributes(array $validated): array
+    {
+        unset($validated['technology_ids'], $validated['languages'], $validated['tests']);
+        // The form no longer has these project-style fields: a request without them leaves the stored values alone.
+        if (array_key_exists('resources', $validated)) {
+            $validated['resources'] = array_values(array_filter($validated['resources'] ?? []));
+        }
+        $validated['time_limit_ms'] = $validated['time_limit_ms'] ?? 2000;
+        $validated['memory_limit_kb'] = $validated['memory_limit_kb'] ?? 128000;
+
+        return $validated;
+    }
+
+    /** Replaces the per-language templates and the tests with what the form sent. */
+    private function saveContent(Challenge $challenge, ChallengeDataRequest $request): void
+    {
+        // A request without these fields (an older form, an API-style call) leaves the content alone.
+        if (! $request->has('languages') && ! $request->has('tests')) {
+            return;
+        }
+
+        $rows = $request->languageRows();
+        $challenge->languages()->whereNotIn('language', array_keys($rows))->delete();
+        foreach ($rows as $key => $row) {
+            $challenge->languages()->updateOrCreate(['language' => $key], $row);
+        }
+
+        $challenge->tests()->delete();
+        $challenge->tests()->createMany($request->testRows());
+    }
+
     private function formView(Challenge $challenge, string $mode): View
     {
+        $challenge->loadMissing(['languages', 'tests']);
+
         return view('challenges.manage.form', [
             'challenge' => $challenge,
             'mode' => $mode,
+            'languageRows' => $challenge->languages->keyBy('language'),
+            'testRows' => $challenge->tests,
+            'languageConfig' => config('codinity.languages'),
             'categories' => ChallengeCategory::where('is_active', true)->orderBy('name_uz')->get(),
             'technologyGroups' => Technology::orderBy('name')->get()->groupBy('category'),
             'difficulties' => ['beginner', 'junior', 'middle', 'senior', 'expert'],
-            'formats' => ['independent', 'project', 'team'],
         ]);
     }
 }

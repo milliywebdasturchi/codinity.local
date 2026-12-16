@@ -17,6 +17,8 @@ class AuthController extends Controller
 {
     public function showRegisterForm(): View
     {
+        abort_if(\App\Models\Setting::read('registration_enabled') === '0', 403, __('ui.registration_closed'));
+
         return view('auth.register');
     }
 
@@ -34,6 +36,7 @@ class AuthController extends Controller
                 'password' => $validated['password'],
             ]);
 
+            $user->forceFill(['locale' => app()->getLocale()])->save();
             $user->profile()->create();
             $memberRole = Role::firstOrCreate(
                 ['slug' => 'member'],
@@ -61,7 +64,7 @@ class AuthController extends Controller
         $request->authenticate();
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended($request->user()->homeRoute());
     }
 
     public function logout(Request $request): RedirectResponse

@@ -12,6 +12,7 @@ class LocaleController extends Controller
         abort_unless(in_array($locale, ['uz', 'ru'], true), 404);
 
         $request->session()->put('locale', $locale);
+        $request->user()?->forceFill(['locale' => $locale])->save();
 
         return redirect()->back();
     }

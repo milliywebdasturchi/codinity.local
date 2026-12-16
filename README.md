@@ -48,6 +48,42 @@ Local development uses Laravel's `log` mailer by default, so verification links 
 
 Use the language switch in the top navigation to change between Uzbek and Russian. The selection is stored in the session.
 
+The community forum lives at `/community`: topics, replies, comments, helpful answers, following, reports, and moderator tools (hide, close, soft delete) recorded in `audit_logs`. On an existing database run `php artisan migrate` and `php artisan db:seed --class=ForumCategorySeeder`.
+
+Dependencies in `composer.lock` require PHP 8.2 or newer. The root `.htaccess` forwards requests to `public/` for local Apache setups; in production point the document root at `public/`.
+
+## Admin panel
+
+The panel lives at `/admin` (statistics, users, roles, blocking, categories, audit log). Create the first administrator by registering an account, verifying its e-mail, then running:
+
+```powershell
+php artisan codinity:make-admin you@example.com
+```
+
+## Plans
+
+Plans are public at `/pricing` and managed at `/admin/plans`; administrators grant or cancel subscriptions on a user's page. There is no payment integration. The seeded Premium plan stays hidden until activated. On an existing database run `php artisan migrate` and `php artisan db:seed --class=PlanSeeder`.
+
+## Achievements and certificates
+
+Badges are awarded automatically; administrators add certificates on a user's page. On an existing database run `php artisan migrate`, `php artisan db:seed --class=AchievementSeeder` and `php artisan codinity:sync-achievements`.
+
+## E-mail notifications
+
+Users choose which e-mails they receive on the profile edit page. With `QUEUE_CONNECTION=sync` mail is sent during the request. In production use `QUEUE_CONNECTION=database`: run `php artisan queue:table`, `php artisan migrate` and keep `php artisan queue:work` running. In-app notifications are always immediate.
+
+## Administration
+
+Besides users and content, `/admin` manages projects, role permissions, site settings, interface texts and period reports with CSV export. Role permissions start from the defaults in `config/codinity.php`. Run `php artisan migrate` after upgrading.
+
+## Demo users (local only)
+
+```powershell
+php artisan db:seed --class=DemoSeeder
+```
+
+Creates `member@`, `expert@`, `moderator@`, `premium@` and `admin@codinity.test` with sample content. The shared password is `DemoSeeder::PASSWORD`. The seeder also activates the Premium plan with a demo price. It refuses to run in production or with debug off; never copy these accounts to a live database.
+
 ## Tests
 
 ```powershell

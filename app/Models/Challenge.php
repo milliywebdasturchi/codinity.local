@@ -26,6 +26,8 @@ class Challenge extends Model
         'format',
         'status',
         'is_premium',
+        'time_limit_ms',
+        'memory_limit_kb',
         'starts_at',
         'ends_at',
         'published_at',
@@ -97,5 +99,20 @@ class Challenge extends Model
     public function participants(): HasMany
     {
         return $this->hasMany(ChallengeParticipant::class);
+    }
+
+    public function languages(): HasMany
+    {
+        return $this->hasMany(ChallengeLanguage::class)->orderBy('id');
+    }
+
+    public function tests(): HasMany
+    {
+        return $this->hasMany(ChallengeTest::class)->orderBy('position')->orderBy('id');
+    }
+
+    public function sampleTests(): HasMany
+    {
+        return $this->tests()->where('is_sample', true);
     }
 }

@@ -22,13 +22,40 @@ class CodinityFoundationTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Kod yozing,');
+            ->assertSee('Endi boshlayapman')
+            ->assertSee('Tajribam bor');
 
         $this->from('/')->post('/locale/ru')->assertRedirect('/');
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Пишите код,');
+            ->assertSee('на практике');
+    }
+
+    public function test_signed_in_user_is_redirected_from_homepage_to_challenges(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/')
+            ->assertRedirect(route('challenges.index'));
+    }
+
+    public function test_staff_land_on_their_own_desk_and_have_no_developer_profile(): void
+    {
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $admin = User::factory()->create(['username' => 'boss']);
+        $admin->roles()->attach(\App\Models\Role::where('slug', 'administrator')->value('id'));
+        $moderator = User::factory()->create(['username' => 'mod']);
+        $moderator->roles()->attach(\App\Models\Role::where('slug', 'moderator')->value('id'));
+
+        $this->actingAs($admin)->get('/')->assertRedirect(route('admin.dashboard'));
+        $this->actingAs($admin)->get(route('dashboard'))->assertRedirect(route('admin.dashboard'));
+
+        $this->actingAs($moderator)->get('/')->assertRedirect(route('moderation.dashboard'));
+        $this->actingAs($moderator)->get(route('moderation.dashboard'))->assertOk()->assertSee(__('ui.moderation_overview'));
+        $this->actingAs($moderator)->get(route('profiles.show', 'mod'))->assertNotFound();
+        $this->actingAs($moderator)->get(route('profile.edit'))->assertOk()->assertDontSee(__('ui.developer_level'));
+
+        $this->actingAs(User::factory()->create())->get(route('moderation.dashboard'))->assertForbidden();
     }
 
     public function test_registration_creates_profile_member_role_and_sends_verification(): void
@@ -64,7 +91,7 @@ class CodinityFoundationTest extends TestCase
         $this->post('/login', [
             'email' => $user->email,
             'password' => 'StrongPass123',
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('challenges.index'));
 
         $this->assertAuthenticatedAs($user);
 
@@ -179,7 +206,7 @@ class CodinityFoundationTest extends TestCase
         $this->assertDatabaseHas('profiles', [
             'user_id' => $user->id,
             'location' => 'Tashkent',
-            'level' => 'middle',
+            'level' => 'beginner', // the submitted value is ignored: only staff set the level
             'is_public' => 1,
         ]);
         $this->assertDatabaseHas('user_technologies', [
